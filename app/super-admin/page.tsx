@@ -5,6 +5,7 @@ import ImageUploader from '@/components/ImageUploader';
 import LicenseOrdersTab, { LicenseOrderRecord } from '@/components/super-admin/LicenseOrdersTab';
 import SubscriptionPaymentsTab from '@/components/super-admin/SubscriptionPaymentsTab';
 import TenantSubscriptionModal, { TenantSubscriptionEditable } from '@/components/super-admin/TenantSubscriptionModal';
+import SuperAdminSidebar, { SUPER_ADMIN_NAV_META, SuperAdminTab } from '@/components/super-admin/SuperAdminSidebar';
 import { formatRupiah } from '@/lib/licenseBilling';
 
 interface TenantItem {
@@ -119,7 +120,8 @@ export default function SuperAdminControlPlanePage() {
   const [loginLoading, setLoginLoading] = useState(false);
 
   // Navigation Tab
-  const [activeTab, setActiveTab] = useState<'orders' | 'payments' | 'list' | 'duplicate'>('list');
+  const [activeTab, setActiveTab] = useState<SuperAdminTab>('list');
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [pendingPaymentsCount, setPendingPaymentsCount] = useState(0);
   const [subscriptionModalTenant, setSubscriptionModalTenant] = useState<TenantSubscriptionEditable | null>(null);
 
@@ -742,104 +744,61 @@ export default function SuperAdminControlPlanePage() {
   );
 
   // 2. AUTHENTICATED SUPER-ADMIN OWNER CONTROL PLANE
-  return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
-      {/* Top Bar */}
-      <header className="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center font-bold text-lg">
-              ⚡
-            </span>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="font-bold text-base sm:text-lg">Super-Admin Control Plane</h1>
-                <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] px-2 py-0.5 rounded-full font-semibold">
-                  OWNER ONLY
-                </span>
-              </div>
-              <p className="text-xs text-slate-400">Login sebagai: {ownerEmail}</p>
-            </div>
-          </div>
+  const activeMeta = SUPER_ADMIN_NAV_META[activeTab];
 
-          <div className="flex flex-wrap items-center gap-2">
+  return (
+    <div className="min-h-screen bg-gray-50 flex">
+      <SuperAdminSidebar
+        activeTab={activeTab}
+        onSelectTab={(tab) => {
+          if (tab === 'duplicate') setDuplicationResult(null);
+          setActiveTab(tab);
+        }}
+        ownerEmail={ownerEmail}
+        tenantsCount={tenants.length}
+        pendingPaymentsCount={pendingPaymentsCount}
+        onOpenSecretTool={() => {
+          setToolJwtSecret(generateRandomHexBrowser(32));
+          setToolCronSecret(generateRandomHexBrowser(24));
+          setShowSecretModal(true);
+        }}
+        onLogout={handleLogout}
+        mobileOpen={mobileSidebarOpen}
+        onCloseMobile={() => setMobileSidebarOpen(false)}
+      />
+
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Compact Mobile Drawer Trigger Bar */}
+        <div className="lg:hidden bg-slate-900 text-white px-4 h-14 flex items-center justify-between sticky top-0 z-30">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
-              onClick={() => setActiveTab('orders')}
-              className={`px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition ${
-                activeTab === 'orders'
-                  ? 'bg-indigo-600 text-white'
-                  : 'text-slate-300 hover:bg-slate-800'
-              }`}
+              onClick={() => setMobileSidebarOpen(true)}
+              aria-label="Buka menu navigasi"
+              className="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-lg font-bold shrink-0"
             >
-              🛒 Pesanan Lisensi
+              ☰
             </button>
+            <span className="font-bold text-sm truncate">{activeMeta.label}</span>
+          </div>
+          {pendingPaymentsCount > 0 && (
             <button
               type="button"
               onClick={() => setActiveTab('payments')}
-              className={`px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 ${
-                activeTab === 'payments'
-                  ? 'bg-indigo-600 text-white'
-                  : 'text-slate-300 hover:bg-slate-800'
-              }`}
+              className="bg-amber-400 text-slate-950 px-2.5 py-1 rounded-full text-xs font-extrabold shrink-0"
             >
-              <span>💳 Approval Pembayaran</span>
-              {pendingPaymentsCount > 0 && (
-                <span className="bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold">
-                  {pendingPaymentsCount}
-                </span>
-              )}
+              {pendingPaymentsCount} Pending
             </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('list')}
-              className={`px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition ${
-                activeTab === 'list'
-                  ? 'bg-indigo-600 text-white'
-                  : 'text-slate-300 hover:bg-slate-800'
-              }`}
-            >
-              📋 Website &amp; Langganan ({tenants.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setDuplicationResult(null);
-                setActiveTab('duplicate');
-              }}
-              className={`px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition ${
-                activeTab === 'duplicate'
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-800 text-indigo-300 hover:bg-slate-700'
-              }`}
-            >
-              + Duplikasi Website
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setToolJwtSecret(generateRandomHexBrowser(32));
-                setToolCronSecret(generateRandomHexBrowser(24));
-                setShowSecretModal(true);
-              }}
-              className="px-3 py-2 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-500/40 flex items-center gap-1.5 transition"
-              title="Generator Instan Kunci Rahasia JWT_SECRET & CRON_SECRET"
-            >
-              <span>🔑</span>
-              <span>Tool Kunci</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="px-3 py-2 rounded-lg text-xs font-medium text-red-300 hover:bg-red-950/60 border border-red-800/40"
-            >
-              Keluar
-            </button>
-          </div>
+          )}
         </div>
-      </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          <div className="mb-6">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+              {activeMeta.title}
+            </h1>
+            <p className="text-sm text-slate-600 mt-1">{activeMeta.subtitle}</p>
+          </div>
         {activeTab === 'orders' ? (
           <div className="bg-slate-950 rounded-2xl p-6 text-slate-100 shadow-sm">
             <LicenseOrdersTab
@@ -2123,7 +2082,8 @@ export default function SuperAdminControlPlanePage() {
             </form>
           </div>
         )}
-      </main>
+        </main>
+      </div>
 
       {/* QUICK RESET PASSWORD MODAL */}
       {resetModalTenant && (
