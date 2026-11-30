@@ -43,7 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = domain.startsWith('localhost') || domain.startsWith('127.0.0.1')
     ? `http://${domain}`
     : `https://${domain}`;
-  const favicon = s?.favicon || '/favicon.ico';
+  const customFavicon = s?.favicon?.trim() || null;
 
   return {
     title: {
@@ -67,11 +67,22 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
     },
-    icons: {
-      icon: favicon,
-      shortcut: favicon,
-      apple: favicon,
-    },
+    icons: customFavicon
+      ? {
+          icon: customFavicon,
+          shortcut: customFavicon,
+          apple: customFavicon,
+        }
+      : {
+          icon: [
+            { url: '/favicon.ico', sizes: 'any' },
+            { url: '/favicon.svg', type: 'image/svg+xml' },
+            { url: '/favicon-48.png', sizes: '48x48', type: 'image/png' },
+            { url: '/favicon-192.png', sizes: '192x192', type: 'image/png' },
+          ],
+          shortcut: '/favicon.ico',
+          apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+        },
   };
 }
 

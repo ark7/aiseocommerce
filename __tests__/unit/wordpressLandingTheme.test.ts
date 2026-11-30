@@ -20,13 +20,29 @@ describe('WordPress Landing Page Theme (wordpress/themes/larisdari-web-landing)'
       path.join('assets', 'js', 'landing.js'),
       path.join('assets', 'images', 'logo.svg'),
       path.join('assets', 'images', 'logo-dark.svg'),
+      path.join('assets', 'images', 'favicon.ico'),
       path.join('assets', 'images', 'favicon.svg'),
+      path.join('assets', 'images', 'favicon-48.png'),
       path.join('assets', 'images', 'favicon-180.png'),
+      path.join('assets', 'images', 'favicon-192.png'),
       path.join('assets', 'images', 'og-larisdari-web.png'),
     ];
 
     for (const file of requiredFiles) {
       expect(fs.existsSync(path.join(themeDir, file))).toBe(true);
+    }
+
+    const nextPublicDir = path.join(repoRoot, 'public');
+    for (const pubIcon of [
+      'favicon.ico',
+      'favicon.svg',
+      'favicon-48.png',
+      'favicon-192.png',
+      'apple-touch-icon.png',
+    ]) {
+      const iconPath = path.join(nextPublicDir, pubIcon);
+      expect(fs.existsSync(iconPath)).toBe(true);
+      expect(fs.statSync(iconPath).size).toBeGreaterThan(0);
     }
 
     expect(fs.existsSync(path.join(repoRoot, 'wordpress', 'content', 'seo-articles.json'))).toBe(true);
@@ -75,6 +91,18 @@ describe('WordPress Landing Page Theme (wordpress/themes/larisdari-web-landing)'
     expect(functionsPhp).toContain('larisdari_web_is_sitemap_request');
     expect(functionsPhp).toContain('rel="canonical"');
     expect(functionsPhp).toContain('property="og:image"');
+    expect(functionsPhp).toContain('do_faviconico');
+    expect(functionsPhp).toContain('get_site_icon_url');
+    expect(functionsPhp).toContain('favicon.ico');
+    expect(functionsPhp).toContain('favicon-48.png');
+    expect(functionsPhp).toContain('favicon-192.png');
+
+    const rootLayoutSrc = fs.readFileSync(path.join(repoRoot, 'app', 'layout.tsx'), 'utf8');
+    expect(rootLayoutSrc).toContain('/favicon.ico');
+    expect(rootLayoutSrc).toContain('/favicon.svg');
+    expect(rootLayoutSrc).toContain('/favicon-48.png');
+    expect(rootLayoutSrc).toContain('/favicon-192.png');
+    expect(rootLayoutSrc).toContain('/apple-touch-icon.png');
     expect(functionsPhp).toContain('wp_sitemaps_add_provider');
     expect(functionsPhp).toContain('rest_endpoints');
     expect(functionsPhp).toContain('rsd_link');

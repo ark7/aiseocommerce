@@ -50,6 +50,8 @@ const PROTECTED_PATHS = [
 const EXCLUDED_FROM_RATE_LIMIT = [
   /^\/api\/webhook/,
   /^\/favicon\.ico/,
+  /^\/favicon.*\.(svg|png)$/,
+  /^\/apple-touch-icon\.png$/,
   /^\/_next/,
   /^\/static/,
 ];

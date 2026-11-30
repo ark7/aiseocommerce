@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('LARISDARI_WEB_THEME_VERSION', '1.8.1');
+define('LARISDARI_WEB_THEME_VERSION', '1.8.2');
 
 require_once get_template_directory() . '/inc/cms-admin.php';
 
@@ -43,6 +43,10 @@ function larisdari_web_send_nocache_headers() {
     if (is_admin()) {
         return;
     }
+    $uri = isset($_SERVER['REQUEST_URI']) ? (string) $_SERVER['REQUEST_URI'] : '';
+    if (preg_match('#/favicon\.ico(?:\?|$)#i', $uri)) {
+        return;
+    }
     if (larisdari_web_is_sitemap_request()) {
         header('Cache-Control: public, max-age=3600');
         return;
@@ -51,6 +55,37 @@ function larisdari_web_send_nocache_headers() {
     header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 }
 add_action('send_headers', 'larisdari_web_send_nocache_headers');
+
+/**
+ * Override WordPress core default Site Icon (W-logo) fallback across /favicon.ico, WP Admin, and REST API.
+ */
+function larisdari_web_site_icon_url($url, $size = 512) {
+    $url_str = (string) $url;
+    if ($url_str === '' || strpos($url_str, 'w-logo') !== false) {
+        $ver      = '?ver=' . rawurlencode(LARISDARI_WEB_THEME_VERSION);
+        $filename = ($size > 0 && $size <= 48) ? 'favicon-48.png' : 'favicon-192.png';
+        return get_template_directory_uri() . '/assets/images/' . $filename . $ver;
+    }
+    return $url;
+}
+add_filter('get_site_icon_url', 'larisdari_web_site_icon_url', 10, 2);
+
+/**
+ * Serve theme /assets/images/favicon.ico directly at /favicon.ico with HTTP 200 (no 302 to WordPress W-logo).
+ */
+function larisdari_web_serve_favicon_ico() {
+    $ico_path = get_template_directory() . '/assets/images/favicon.ico';
+    if (!file_exists($ico_path)) {
+        return;
+    }
+    status_header(200);
+    header('Content-Type: image/x-icon');
+    header('Cache-Control: public, max-age=604800');
+    header('Content-Length: ' . filesize($ico_path));
+    readfile($ico_path);
+    exit;
+}
+add_action('do_faviconico', 'larisdari_web_serve_favicon_ico', 1);
 
 /**
  * Helper to fetch theme options configured via WP Customizer with safe defaults.
@@ -213,7 +248,10 @@ function larisdari_web_output_seo_head() {
     $demo_url  = larisdari_web_get_option('larisdari_web_demo_url', 'https://demo.larisdari.web.id');
     $theme_uri = get_template_directory_uri();
     $ver       = '?ver=' . rawurlencode(LARISDARI_WEB_THEME_VERSION);
+    $fav_ico   = $theme_uri . '/assets/images/favicon.ico' . $ver;
     $fav_svg   = $theme_uri . '/assets/images/favicon.svg' . $ver;
+    $fav_48    = $theme_uri . '/assets/images/favicon-48.png' . $ver;
+    $fav_192   = $theme_uri . '/assets/images/favicon-192.png' . $ver;
     $fav_png   = $theme_uri . '/assets/images/favicon-180.png' . $ver;
     $og_image  = $theme_uri . '/assets/images/og-larisdari-web.png' . $ver;
     $og_alt    = 'LarisDari.web.id — Website Komersial Pemersatu Jalur Penjualan Online';
@@ -263,7 +301,11 @@ function larisdari_web_output_seo_head() {
     }
 
     echo '<link rel="canonical" href="' . esc_url($url) . '">' . "\n";
+    echo '<link rel="icon" href="' . esc_url($fav_ico) . '" sizes="any">' . "\n";
     echo '<link rel="icon" href="' . esc_url($fav_svg) . '" type="image/svg+xml">' . "\n";
+    echo '<link rel="icon" href="' . esc_url($fav_48) . '" type="image/png" sizes="48x48">' . "\n";
+    echo '<link rel="icon" href="' . esc_url($fav_192) . '" type="image/png" sizes="192x192">' . "\n";
+    echo '<link rel="shortcut icon" href="' . esc_url($fav_ico) . '">' . "\n";
     echo '<link rel="apple-touch-icon" sizes="180x180" href="' . esc_url($fav_png) . '">' . "\n";
 
     echo '<meta name="description" content="' . esc_attr($desc) . '">' . "\n";
