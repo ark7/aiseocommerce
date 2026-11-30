@@ -17,6 +17,7 @@ import GlobalPublicTurnstileGuard from '@/components/security/GlobalPublicTurnst
 import GlobalClickDebounceGuard from '@/components/GlobalClickDebounceGuard';
 import StoreSuspendedNotice from '@/components/StoreSuspendedNotice';
 import { evaluateStoreSuspensionState } from '@/lib/licenseBilling';
+import { getStoreRobotsMetadata } from '@/lib/seoIndexing';
 
 export async function generateMetadata(): Promise<Metadata> {
   const store = await getActiveStore();
@@ -52,6 +53,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     keywords: 'e-commerce, belanja online, toko online, produk berkualitas',
     metadataBase: new URL(siteUrl),
+    robots: getStoreRobotsMetadata(store, { requestHost }),
     openGraph: {
       title,
       description,

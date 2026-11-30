@@ -1,7 +1,9 @@
 import { notFound } from 'next/navigation';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 import { getActiveStore } from '@/lib/store';
+import { extractRequestHost } from '@/lib/superAdminGuard';
+import { getStoreRobotsMetadata } from '@/lib/seoIndexing';
 import { generateProductSEO, generateProductStructuredData, generateBreadcrumbStructuredData } from '@/lib/seo';
 import {
   resolveTurnstileConfig,
@@ -38,6 +40,13 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     });
     if (!product) return { title: 'Product Not Found' };
     
+    let requestHost = '';
+    try {
+      requestHost = extractRequestHost(headers());
+    } catch {
+      requestHost = '';
+    }
+
     const seo = await generateProductSEO({
       ...product,
       store: { name: store.name, domain: store.domain },
@@ -62,11 +71,12 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
         images: product.images?.[0]?.url ? [product.images[0].url] : [],
       },
       alternates: { canonical: `/product/${params.slug}` },
-      // A sandbox product is reachable by direct link for testing, but must
-      // never be indexed or followed.
-      robots: product.sandboxEnabled
-        ? { index: false, follow: false }
-        : { index: true, follow: true },
+      // A sandbox product or demo storefront is reachable by direct link for testing,
+      // but must never be indexed or followed by search engines.
+      robots: getStoreRobotsMetadata(store, {
+        requestHost,
+        forceNoIndex: product.sandboxEnabled,
+      }),
     };
   } catch {
     return { title: 'Product', description: 'View product details' };

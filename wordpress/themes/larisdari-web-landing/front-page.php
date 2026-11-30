@@ -52,7 +52,7 @@ $lead_error     = isset($_GET['lead_error']) ? sanitize_text_field(wp_unslash($_
             <span>Pesan Lisensi Website</span>
             <span aria-hidden="true">&rarr;</span>
           </a>
-          <a href="<?php echo esc_url($demo_url); ?>" target="_blank" rel="noopener" class="lm-btn lm-btn-outline lm-btn-lg">
+          <a href="<?php echo esc_url($demo_url); ?>" target="_blank" rel="noopener nofollow" class="lm-btn lm-btn-outline lm-btn-lg">
             <span>Coba Live Storefront Demo</span>
           </a>
         </div>
@@ -285,7 +285,7 @@ $lead_error     = isset($_GET['lead_error']) ? sanitize_text_field(wp_unslash($_
         </div>
 
         <div class="lm-demo-grid">
-          <a href="<?php echo esc_url($demo_url); ?>" target="_blank" rel="noopener" class="lm-demo-card">
+          <a href="<?php echo esc_url($demo_url); ?>" target="_blank" rel="noopener nofollow" class="lm-demo-card">
             <div>
               <h3>1. Etalase Beranda &amp; Katalog</h3>
               <p>Lihat tampilan toko modern, Hero Slider, produk pilihan editor, artikel panduan SEO, dan navigasi mobile.</p>
@@ -293,7 +293,7 @@ $lead_error     = isset($_GET['lead_error']) ? sanitize_text_field(wp_unslash($_
             <span class="lm-demo-link">Buka Demo Storefront &rarr;</span>
           </a>
 
-          <a href="<?php echo esc_url(rtrim($demo_url, '/') . '/product/cetak-id-card-pvc-custom'); ?>" target="_blank" rel="noopener" class="lm-demo-card">
+          <a href="<?php echo esc_url(rtrim($demo_url, '/') . '/product/cetak-id-card-pvc-custom'); ?>" target="_blank" rel="noopener nofollow" class="lm-demo-card">
             <div>
               <h3>2. Simulasi Harga Grosir Bertingkat</h3>
               <p>Uji perubahan harga satuan otomatis berdasarkan varian dan jumlah kuantitas pada produk Cetak ID Card PVC.</p>
@@ -301,7 +301,7 @@ $lead_error     = isset($_GET['lead_error']) ? sanitize_text_field(wp_unslash($_
             <span class="lm-demo-link">Uji Simulasi Harga &rarr;</span>
           </a>
 
-          <a href="<?php echo esc_url($demo_admin_url); ?>" target="_blank" rel="noopener" class="lm-demo-card">
+          <a href="<?php echo esc_url($demo_admin_url); ?>" target="_blank" rel="noopener nofollow" class="lm-demo-card">
             <div>
               <h3>3. Portal Admin &amp; Staf (Login 1-Klik)</h3>
               <p>Tersedia tombol pengisi kredensial demo instan untuk mencoba peran Admin Toko, Staf Gudang, maupun Pembeli.</p>
@@ -667,7 +667,7 @@ $lead_error     = isset($_GET['lead_error']) ? sanitize_text_field(wp_unslash($_
         <details class="lm-faq-item">
           <summary>Bisakah saya mencoba seluruh fitur admin dan checkout sebelum memesan?</summary>
           <p class="lm-faq-answer">
-            Sangat bisa! Silakan kunjungi <a href="<?php echo esc_url($demo_url); ?>" target="_blank" rel="noopener" style="color:#4f46e5; font-weight:700; text-decoration:underline;"><?php echo esc_html($demo_url); ?></a> dan masuk melalui halaman login demo menggunakan tombol 1-klik untuk peran Admin, Staf, atau Pelanggan.
+            Sangat bisa! Silakan kunjungi <a href="<?php echo esc_url($demo_url); ?>" target="_blank" rel="noopener nofollow" style="color:#4f46e5; font-weight:700; text-decoration:underline;"><?php echo esc_html($demo_url); ?></a> dan masuk melalui halaman login demo menggunakan tombol 1-klik untuk peran Admin, Staf, atau Pelanggan.
           </p>
         </details>
       </div>

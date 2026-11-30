@@ -98,7 +98,7 @@ $order_url    = home_url('/#pesan');
               <a href="<?php echo esc_url($pricing_url); ?>" class="lm-btn lm-btn-outline lm-btn-lg">
                 Lihat Skema Harga
               </a>
-              <a href="<?php echo esc_url($demo_url); ?>" target="_blank" rel="noopener" class="lm-btn lm-btn-emerald lm-btn-lg">
+              <a href="<?php echo esc_url($demo_url); ?>" target="_blank" rel="noopener nofollow" class="lm-btn lm-btn-emerald lm-btn-lg">
                 Coba Demo Live Toko
               </a>
             </div>

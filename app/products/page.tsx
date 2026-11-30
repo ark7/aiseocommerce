@@ -1,11 +1,14 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { cookies } from 'next/headers';
+import type { Metadata } from 'next';
+import { cookies, headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { getActiveStore } from '@/lib/store';
 import { getCatalogDisplayPricing } from '@/lib/pricing';
+import { extractRequestHost } from '@/lib/superAdminGuard';
+import { getStoreRobotsMetadata } from '@/lib/seoIndexing';
 import {
   resolveTurnstileConfig,
   TURNSTILE_PASS_COOKIE,
@@ -39,6 +42,24 @@ function formatDateString(date: Date): string {
   const m = String(date.getMonth() + 1).padStart(2, '0');
   const d = String(date.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const store = await getActiveStore();
+  let requestHost = '';
+  try {
+    requestHost = extractRequestHost(headers());
+  } catch {
+    requestHost = '';
+  }
+
+  const storeName = store?.name || 'Toko Online';
+  return {
+    title: `Katalog Produk | ${storeName}`,
+    description: `Jelajahi katalog produk lengkap dengan harga transparan dan pemesanan mudah di ${storeName}.`,
+    alternates: { canonical: '/products' },
+    robots: getStoreRobotsMetadata(store, { requestHost }),
+  };
 }
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {

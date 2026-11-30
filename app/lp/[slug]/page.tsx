@@ -1,7 +1,10 @@
 import { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import LandingPageView from '@/components/LandingPageView';
+import { extractRequestHost } from '@/lib/superAdminGuard';
+import { getStoreRobotsMetadata } from '@/lib/seoIndexing';
 import {
   LandingPageData,
   LandingPageSection,
@@ -38,10 +41,18 @@ export async function generateMetadata({ params }: LandingPageProps): Promise<Me
     ? landingPage.seoKeywords.split(',').map((k) => k.trim())
     : undefined;
 
+  let requestHost = '';
+  try {
+    requestHost = extractRequestHost(headers());
+  } catch {
+    requestHost = '';
+  }
+
   return {
     title: `${title} | ${landingPage.store.name}`,
     description,
     keywords,
+    robots: getStoreRobotsMetadata(landingPage.store, { requestHost }),
     openGraph: {
       title,
       description,

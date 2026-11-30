@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('LARISDARI_WEB_THEME_VERSION', '1.8.0');
+define('LARISDARI_WEB_THEME_VERSION', '1.8.1');
 
 require_once get_template_directory() . '/inc/cms-admin.php';
 

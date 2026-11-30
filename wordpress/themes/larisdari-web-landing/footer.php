@@ -31,10 +31,10 @@ $anchor_base    = (is_front_page() || is_home()) ? '' : trailingslashit(home_url
       <div>
         <h2 class="lm-footer-heading">Platform &amp; Demo</h2>
         <ul>
-          <li><a href="<?php echo esc_url($demo_url); ?>" target="_blank" rel="noopener">Live Storefront Demo</a></li>
-          <li><a href="<?php echo esc_url(rtrim($demo_url, '/') . '/products'); ?>" target="_blank" rel="noopener">Katalog &amp; Harga Grosir</a></li>
-          <li><a href="<?php echo esc_url(rtrim($demo_url, '/') . '/articles'); ?>" target="_blank" rel="noopener">Artikel &amp; Panduan SEO</a></li>
-          <li><a href="<?php echo esc_url($demo_admin_url); ?>" target="_blank" rel="noopener">Portal Admin Demo (1-Klik)</a></li>
+          <li><a href="<?php echo esc_url($demo_url); ?>" target="_blank" rel="noopener nofollow">Live Storefront Demo</a></li>
+          <li><a href="<?php echo esc_url(rtrim($demo_url, '/') . '/products'); ?>" target="_blank" rel="noopener nofollow">Katalog &amp; Harga Grosir</a></li>
+          <li><a href="<?php echo esc_url(rtrim($demo_url, '/') . '/articles'); ?>" target="_blank" rel="noopener nofollow">Artikel &amp; Panduan SEO</a></li>
+          <li><a href="<?php echo esc_url($demo_admin_url); ?>" target="_blank" rel="noopener nofollow">Portal Admin Demo (1-Klik)</a></li>
         </ul>
       </div>
 

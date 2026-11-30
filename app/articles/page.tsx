@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { headers } from 'next/headers';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { getActiveStore } from '@/lib/store';
@@ -8,6 +9,8 @@ import Link from 'next/link';
 import StoreHeader from '@/components/StoreHeader';
 import StoreFooter from '@/components/StoreFooter';
 import Pagination from '@/components/common/Pagination';
+import { extractRequestHost } from '@/lib/superAdminGuard';
+import { getStoreRobotsMetadata } from '@/lib/seoIndexing';
 
 interface ArticlesListPageProps {
   searchParams?: {
@@ -24,9 +27,17 @@ export async function generateMetadata(): Promise<Metadata> {
   const store = await getActiveStore();
   if (!store) return {};
 
+  let requestHost = '';
+  try {
+    requestHost = extractRequestHost(headers());
+  } catch {
+    requestHost = '';
+  }
+
   return {
     title: `Artikel & Panduan | ${store.name}`,
     description: `Kumpulan artikel, tips, dan panduan pilihan terbaik dari ${store.name}.`,
+    robots: getStoreRobotsMetadata(store, { requestHost }),
     openGraph: {
       title: `Artikel & Panduan | ${store.name}`,
       description: `Kumpulan artikel, tips, dan panduan pilihan terbaik dari ${store.name}.`,

@@ -1,9 +1,12 @@
 import { getActiveStore } from '@/lib/store';
+import { headers } from 'next/headers';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import StoreHeader from '@/components/StoreHeader';
 import StoreFooter from '@/components/StoreFooter';
 import { getDefaultTerms } from '@/lib/legalDefaults';
+import { extractRequestHost } from '@/lib/superAdminGuard';
+import { getStoreRobotsMetadata } from '@/lib/seoIndexing';
 
 export const revalidate = 300;
 
@@ -11,10 +14,18 @@ export async function generateMetadata(): Promise<Metadata> {
   const store = await getActiveStore();
   const storeName = store?.name || 'Toko Online';
 
+  let requestHost = '';
+  try {
+    requestHost = extractRequestHost(headers());
+  } catch {
+    requestHost = '';
+  }
+
   return {
     title: `Syarat & Ketentuan | ${storeName}`,
     description: `Halaman syarat dan ketentuan resmi penggunaan layanan dan belanja di ${storeName}.`,
     alternates: { canonical: '/terms' },
+    robots: getStoreRobotsMetadata(store, { requestHost }),
     openGraph: {
       title: `Syarat & Ketentuan | ${storeName}`,
       description: `Halaman syarat dan ketentuan resmi penggunaan layanan dan belanja di ${storeName}.`,

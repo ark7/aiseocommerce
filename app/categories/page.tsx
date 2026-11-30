@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { headers } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 import { getActiveStore } from '@/lib/store';
 import type { Metadata } from 'next';
@@ -6,6 +7,8 @@ import Link from 'next/link';
 import StoreHeader from '@/components/StoreHeader';
 import StoreFooter from '@/components/StoreFooter';
 import Pagination from '@/components/common/Pagination';
+import { extractRequestHost } from '@/lib/superAdminGuard';
+import { getStoreRobotsMetadata } from '@/lib/seoIndexing';
 
 interface CategoriesListPageProps {
   searchParams?: {
@@ -20,9 +23,17 @@ export async function generateMetadata(): Promise<Metadata> {
   const store = await getActiveStore();
   if (!store) return {};
 
+  let requestHost = '';
+  try {
+    requestHost = extractRequestHost(headers());
+  } catch {
+    requestHost = '';
+  }
+
   return {
     title: `Kategori Produk | ${store.name}`,
     description: `Jelajahi kategori produk terlengkap dari ${store.name}.`,
+    robots: getStoreRobotsMetadata(store, { requestHost }),
     openGraph: {
       title: `Kategori Produk | ${store.name}`,
       description: `Jelajahi kategori produk terlengkap dari ${store.name}.`,

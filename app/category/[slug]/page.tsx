@@ -1,12 +1,15 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
+import { headers } from 'next/headers';
 import type { Metadata } from 'next';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { getActiveStore } from '@/lib/store';
 import { getCatalogDisplayPricing } from '@/lib/pricing';
 import { generateCategorySEO } from '@/lib/seo';
+import { extractRequestHost } from '@/lib/superAdminGuard';
+import { getStoreRobotsMetadata } from '@/lib/seoIndexing';
 import StoreHeader from '@/components/StoreHeader';
 import StoreFooter from '@/components/StoreFooter';
 import Pagination from '@/components/common/Pagination';
@@ -49,6 +52,13 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     });
     if (!category) return { title: 'Category Not Found' };
 
+    let requestHost = '';
+    try {
+      requestHost = extractRequestHost(headers());
+    } catch {
+      requestHost = '';
+    }
+
     const seo = generateCategorySEO(
       category.name,
       store.name,
@@ -67,7 +77,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
         siteName: store.name,
       },
       alternates: { canonical: `/category/${category.slug}` },
-      robots: { index: true, follow: true },
+      robots: getStoreRobotsMetadata(store, { requestHost }),
     };
   } catch {
     return { title: 'Category', description: 'Browse products by category' };

@@ -1,15 +1,44 @@
 import { MetadataRoute } from 'next';
+import { headers } from 'next/headers';
 import { prisma } from '@/lib/prisma';
+import { getActiveStore } from '@/lib/store';
+import { extractRequestHost } from '@/lib/superAdminGuard';
+import { isDemoOrNoIndexStore, isNoIndexHost } from '@/lib/seoIndexing';
+
+export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
-    const store = await prisma.store.findFirst({
-      orderBy: { createdAt: 'asc' },
-    });
+    let requestHost = '';
+    try {
+      requestHost = extractRequestHost(headers());
+    } catch {
+      requestHost = '';
+    }
 
-    if (!store) return [];
+    if (requestHost && isNoIndexHost(requestHost)) {
+      return [];
+    }
 
-    const baseUrl = `https://${store.domain}`;
+    const store = await getActiveStore();
+    if (!store || isDemoOrNoIndexStore(store, requestHost)) {
+      return [];
+    }
+
+    const rawDomain = store.domain;
+    const resolvedDomain =
+      rawDomain.endsWith('.local') &&
+      requestHost &&
+      requestHost !== 'localhost' &&
+      requestHost !== '127.0.0.1'
+        ? requestHost
+        : rawDomain;
+
+    const protocol =
+      resolvedDomain.startsWith('localhost') || resolvedDomain.startsWith('127.0.0.1')
+        ? 'http'
+        : 'https';
+    const baseUrl = `${protocol}://${resolvedDomain}`;
 
     // 1. Static Pages
     const staticPages: MetadataRoute.Sitemap = [

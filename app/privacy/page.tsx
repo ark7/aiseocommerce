@@ -1,9 +1,12 @@
 import { getActiveStore } from '@/lib/store';
+import { headers } from 'next/headers';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import StoreHeader from '@/components/StoreHeader';
 import StoreFooter from '@/components/StoreFooter';
 import { getDefaultPrivacy } from '@/lib/legalDefaults';
+import { extractRequestHost } from '@/lib/superAdminGuard';
+import { getStoreRobotsMetadata } from '@/lib/seoIndexing';
 
 export const revalidate = 300;
 
@@ -11,10 +14,18 @@ export async function generateMetadata(): Promise<Metadata> {
   const store = await getActiveStore();
   const storeName = store?.name || 'Toko Online';
 
+  let requestHost = '';
+  try {
+    requestHost = extractRequestHost(headers());
+  } catch {
+    requestHost = '';
+  }
+
   return {
     title: `Kebijakan Privasi | ${storeName}`,
     description: `Halaman kebijakan privasi resmi dan perlindungan data pribadi pengguna di ${storeName}.`,
     alternates: { canonical: '/privacy' },
+    robots: getStoreRobotsMetadata(store, { requestHost }),
     openGraph: {
       title: `Kebijakan Privasi | ${storeName}`,
       description: `Halaman kebijakan privasi resmi dan perlindungan data pribadi pengguna di ${storeName}.`,

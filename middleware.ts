@@ -10,6 +10,11 @@ import {
   isAllowedSuperAdminHost,
   extractRequestHost,
 } from '@/lib/superAdminGuard';
+import {
+  isNoIndexHost,
+  isPrivateNonIndexablePath,
+  X_ROBOTS_NOINDEX_HEADER,
+} from '@/lib/seoIndexing';
 
 // Lazy load jose for JWT verification (Node.js only)
 let jwtVerifyCache: any = null;
@@ -233,6 +238,17 @@ function addCorsHeaders(response: NextResponse): NextResponse {
   return response;
 }
 
+function attachRobotsHeader(response: NextResponse, request: NextRequest, path: string): NextResponse {
+  if (path === '/robots.txt') {
+    return response;
+  }
+  const host = extractRequestHost(request);
+  if (isNoIndexHost(host) || isPrivateNonIndexablePath(path)) {
+    response.headers.set('X-Robots-Tag', X_ROBOTS_NOINDEX_HEADER);
+  }
+  return response;
+}
+
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const ip = getIPAddress(request);
@@ -259,8 +275,10 @@ export async function middleware(request: NextRequest) {
 
   if (isMaliciousScannerRequest(path, userAgent)) {
     logger.warn('Blocked malicious scanner or sensitive path probe', logContext);
-    return addCorsHeaders(
-      NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    return attachRobotsHeader(
+      addCorsHeaders(NextResponse.json({ error: 'Forbidden' }, { status: 403 })),
+      request,
+      path
     );
   }
 
@@ -282,22 +300,24 @@ export async function middleware(request: NextRequest) {
       { status: 429 }
     );
     res429.headers.set('Retry-After', String(burstCheck.retryAfterSec));
-    return addCorsHeaders(res429);
+    return attachRobotsHeader(addCorsHeaders(res429), request, path);
   }
 
   if (!(await checkRateLimit(ip, path))) {
     logger.warn('Rate limit exceeded', logContext);
     const res429 = NextResponse.json({ error: 'Too many requests' }, { status: 429 });
     res429.headers.set('Retry-After', '60');
-    return addCorsHeaders(res429);
+    return attachRobotsHeader(addCorsHeaders(res429), request, path);
   }
 
   if (path === '/api/auth/login' && request.method === 'POST') {
     if (!(await checkLoginBruteForce(ip))) {
       logger.warn('Too many login attempts', logContext);
-      return addCorsHeaders(
-        NextResponse.json({ error: 'Too many login attempts' }, { status: 429 })
-    );
+      return attachRobotsHeader(
+        addCorsHeaders(NextResponse.json({ error: 'Too many login attempts' }, { status: 429 })),
+        request,
+        path
+      );
     }
   }
 
@@ -313,14 +333,18 @@ export async function middleware(request: NextRequest) {
       });
 
       if (path.startsWith('/api/')) {
-        return addCorsHeaders(
-          NextResponse.json({ error: 'Not Found' }, { status: 404 })
+        return attachRobotsHeader(
+          addCorsHeaders(NextResponse.json({ error: 'Not Found' }, { status: 404 })),
+          request,
+          path
         );
       }
 
       // Return a clean 404 rewrite so client stores appear to have no /super-admin page at all
-      return addCorsHeaders(
-        NextResponse.rewrite(new URL('/404', request.url), { status: 404 })
+      return attachRobotsHeader(
+        addCorsHeaders(NextResponse.rewrite(new URL('/404', request.url), { status: 404 })),
+        request,
+        path
       );
     }
   }
@@ -344,12 +368,12 @@ export async function middleware(request: NextRequest) {
     const redirectUrl = new URL(targetPath, request.url);
     redirectUrl.search = request.nextUrl.search;
     logger.info(`Redirecting legacy storeDomain route to clean route: ${path} -> ${targetPath}`, logContext);
-    return NextResponse.redirect(redirectUrl, 301);
+    return attachRobotsHeader(NextResponse.redirect(redirectUrl, 301), request, path);
   } else if (segments.length === 1 && !standaloneFirstSegments.includes(segments[0]) && !segments[0].includes('.')) {
     const redirectUrl = new URL('/', request.url);
     redirectUrl.search = request.nextUrl.search;
     logger.info(`Redirecting legacy storeDomain storefront route: ${path} -> /`, logContext);
-    return NextResponse.redirect(redirectUrl, 301);
+    return attachRobotsHeader(NextResponse.redirect(redirectUrl, 301), request, path);
   }
 
   // 1. Resolve identity (User or Guest)
@@ -419,11 +443,19 @@ export async function middleware(request: NextRequest) {
   if (currentRole && !meetsTier(currentRole as any, required)) {
     logger.warn('Forbidden: Insufficient tier', { ...logContext, role: currentRole, required });
     if (path.startsWith('/api/')) {
-      return addCorsHeaders(NextResponse.json({ error: 'Forbidden' }, { status: 401 }));
+      return attachRobotsHeader(
+        addCorsHeaders(NextResponse.json({ error: 'Forbidden' }, { status: 401 })),
+        request,
+        path
+      );
     }
     const loginUrl = new URL('/login', request.url);
     loginUrl.searchParams.set('from', path);
-    return addCorsHeaders(attachGuestCookie(NextResponse.redirect(loginUrl)));
+    return attachRobotsHeader(
+      addCorsHeaders(attachGuestCookie(NextResponse.redirect(loginUrl))),
+      request,
+      path
+    );
   }
 
   // 4. Legacy Protected Paths (Staff/Admin check)
@@ -431,18 +463,34 @@ export async function middleware(request: NextRequest) {
     if (!currentRole) {
       logger.warn('Unauthorized: No token', logContext);
       if (path.startsWith('/api/')) {
-        return addCorsHeaders(NextResponse.json({ error: 'Unauthorized' }, { status: 401 }));
+        return attachRobotsHeader(
+          addCorsHeaders(NextResponse.json({ error: 'Unauthorized' }, { status: 401 })),
+          request,
+          path
+        );
       }
       const loginUrl = new URL('/login', request.url);
       loginUrl.searchParams.set('from', path);
-      return addCorsHeaders(attachGuestCookie(NextResponse.redirect(loginUrl)));
+      return attachRobotsHeader(
+        addCorsHeaders(attachGuestCookie(NextResponse.redirect(loginUrl))),
+        request,
+        path
+      );
     }
     if ((path.startsWith('/admin') || path.startsWith('/api/admin')) && !['ADMIN', 'STAFF'].includes(currentRole)) {
       logger.warn('Forbidden: Insufficient permissions', { ...logContext, userId: userId || undefined, role: currentRole });
       if (path.startsWith('/api/')) {
-        return addCorsHeaders(NextResponse.json({ error: 'Forbidden' }, { status: 403 }));
+        return attachRobotsHeader(
+          addCorsHeaders(NextResponse.json({ error: 'Forbidden' }, { status: 403 })),
+          request,
+          path
+        );
       }
-      return addCorsHeaders(attachGuestCookie(NextResponse.redirect(new URL('/unauthorized', request.url))));
+      return attachRobotsHeader(
+        addCorsHeaders(attachGuestCookie(NextResponse.redirect(new URL('/unauthorized', request.url)))),
+        request,
+        path
+      );
     }
   }
 
@@ -457,7 +505,11 @@ export async function middleware(request: NextRequest) {
 
   const duration = Date.now() - startTime;
   logger.info(`Request completed`, { ...logContext, duration });
-  return addCorsHeaders(attachGuestCookie(NextResponse.next({ request: { headers: requestHeaders } })));
+  return attachRobotsHeader(
+    addCorsHeaders(attachGuestCookie(NextResponse.next({ request: { headers: requestHeaders } }))),
+    request,
+    path
+  );
 }
 
 export const config = {

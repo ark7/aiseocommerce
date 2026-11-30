@@ -45,7 +45,7 @@ $artikel_url = home_url('/artikel/');
     </nav>
 
     <div class="lm-nav-actions">
-      <a href="<?php echo esc_url($demo_url); ?>" target="_blank" rel="noopener" class="lm-btn lm-btn-outline">
+      <a href="<?php echo esc_url($demo_url); ?>" target="_blank" rel="noopener nofollow" class="lm-btn lm-btn-outline">
         Lihat Demo Toko
       </a>
       <a href="<?php echo esc_url($anchor_base . '#pesan'); ?>" class="lm-btn lm-btn-primary">
@@ -77,7 +77,7 @@ $artikel_url = home_url('/artikel/');
       <a href="<?php echo esc_url($anchor_base . '#faq'); ?>" class="lm-mobile-nav-link">Tanya Jawab (FAQ)</a>
     </nav>
     <div class="lm-mobile-actions">
-      <a href="<?php echo esc_url($demo_url); ?>" target="_blank" rel="noopener" class="lm-btn lm-btn-outline">
+      <a href="<?php echo esc_url($demo_url); ?>" target="_blank" rel="noopener nofollow" class="lm-btn lm-btn-outline">
         Lihat Demo Toko
       </a>
       <a href="<?php echo esc_url($anchor_base . '#pesan'); ?>" class="lm-btn lm-btn-primary">

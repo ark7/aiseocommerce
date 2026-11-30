@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { headers } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 import { getActiveStore } from '@/lib/store';
 import { Metadata } from 'next';
@@ -7,6 +8,8 @@ import Link from 'next/link';
 import StoreHeader from '@/components/StoreHeader';
 import StoreFooter from '@/components/StoreFooter';
 import DOMPurify from 'isomorphic-dompurify';
+import { extractRequestHost } from '@/lib/superAdminGuard';
+import { getStoreRobotsMetadata } from '@/lib/seoIndexing';
 
 interface ArticlePageProps {
   params: { slug: string };
@@ -24,9 +27,17 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
 
   if (!article) return {};
 
+  let requestHost = '';
+  try {
+    requestHost = extractRequestHost(headers());
+  } catch {
+    requestHost = '';
+  }
+
   return {
     title: `${article.seoTitle || article.title} | ${store.name}`,
     description: article.seoDescription || undefined,
+    robots: getStoreRobotsMetadata(store, { requestHost }),
     openGraph: {
       title: article.seoTitle || article.title,
       description: article.seoDescription || undefined,

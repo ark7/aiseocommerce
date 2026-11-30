@@ -97,7 +97,7 @@ $articles_q  = new WP_Query(array(
       <p>Satukan katalog mandiri, Shopee, Tokopedia, TikTok Shop, kurir nasional Biteship, payment gateway, harga grosir bertingkat, dan asisten AI SEO dalam satu ekosistem kendali penuh.</p>
       <div class="lm-article-cta-actions">
         <a href="<?php echo esc_url(home_url('/#pesan')); ?>" class="lm-btn lm-btn-primary lm-btn-lg">Pesan Sekarang &rarr;</a>
-        <a href="<?php echo esc_url(larisdari_web_get_option('larisdari_web_demo_url', 'https://demo.larisdari.web.id')); ?>" target="_blank" rel="noopener" class="lm-btn lm-btn-emerald lm-btn-lg">Coba Demo Live</a>
+        <a href="<?php echo esc_url(larisdari_web_get_option('larisdari_web_demo_url', 'https://demo.larisdari.web.id')); ?>" target="_blank" rel="noopener nofollow" class="lm-btn lm-btn-emerald lm-btn-lg">Coba Demo Live</a>
       </div>
     </aside>
   </div>

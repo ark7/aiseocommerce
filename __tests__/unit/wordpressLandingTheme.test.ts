@@ -121,6 +121,21 @@ describe('WordPress Landing Page Theme (wordpress/themes/larisdari-web-landing)'
     expect(footerPhp).toContain('lm-footer-heading');
     expect(singlePhp).toContain('lm-article-cta-box');
 
+    const pageArtikelPhp = fs.readFileSync(path.join(themeDir, 'page-artikel.php'), 'utf8');
+    for (const tpl of [headerPhp, frontPagePhp, footerPhp, singlePhp, pageArtikelPhp]) {
+      const demoAnchorLines = tpl
+        .split('\n')
+        .filter(
+          (line) =>
+            /<a\b/.test(line) &&
+            /\$demo_url|\$demo_admin_url|larisdari_web_demo_url/.test(line)
+        );
+      expect(demoAnchorLines.length).toBeGreaterThan(0);
+      for (const line of demoAnchorLines) {
+        expect(line).toContain('rel="noopener nofollow"');
+      }
+    }
+
     for (const content of [headerPhp, frontPagePhp, footerPhp, indexPhp, singlePhp]) {
       expect(content).not.toContain('wa.me');
       expect(content).not.toMatch(/0812|628[0-9]{4,}/);
